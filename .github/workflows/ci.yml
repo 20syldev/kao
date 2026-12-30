@@ -1,7 +1,7 @@
 name: CI
 
-# Checks for pull requests and manual runs. Deploy runs this workflow on master and Release on
-# version tags, so a plain push to a branch starts nothing.
+# Checks for pull requests and manual runs. Deploy runs this workflow on master and the release
+# bundle on published releases, so a plain push to a branch starts nothing.
 on:
     pull_request:
     workflow_dispatch:
