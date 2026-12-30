@@ -99,7 +99,7 @@ export function Studio() {
         }
     };
 
-    useExportBridge(scale, (payload) => void exportAvatar(payload));
+    useExportBridge(scale, FORMATS[format].transparent, (payload) => void exportAvatar(payload));
 
     const changeResultOpen = (open: boolean) => {
         setResultOpen(open);
