@@ -173,7 +173,9 @@ SEVERITY: scope: Description
 
 1. Bump `version` in `package.json` and commit (`BUILD: Release X.Y.Z`).
 2. Tag and push: `git tag X.Y.Z && git push --tags`.
-3. The _Release_ workflow tests the tag and creates a draft release with the bundle attached
-   and the notes header `# Version X.Y.Z - Month Year`.
-4. Write the notes (English narrative bullets, user perspective, each ending with `.`) and
-   publish the draft.
+3. The _Release_ workflow tests the tag and creates a draft release with the bundle attached,
+   without title nor notes.
+4. Write the notes in English, from the user's point of view, and publish the draft. They open on
+   one sentence (`First`, `Major`, `Medium` or `Patch release of **Kao**`), followed by sections
+   such as `## What's new`, `## Fix` or `## Security`, made of bullets with a bold topic, a dash
+   and a sentence ending with `.`.
