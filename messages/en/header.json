@@ -10,6 +10,14 @@
     },
     "privacy": {
         "label": "Privacy",
-        "tip": "Nothing leaves your browser"
+        "tip": "Your avatars stay in your browser",
+        "title": "Your privacy",
+        "description": "Kao draws and exports your avatar right in your browser.",
+        "facts": {
+            "storage": "Your avatars, their names and your settings are stored in this browser only. Delete an avatar with its trash button, or clear the site data to erase everything.",
+            "upload": "Nothing you make is uploaded: not your avatars, not their codes, not your images.",
+            "tracking": "No account, no cookies, no analytics, no ads.",
+            "host": "As with any website, the host receives the usual requests: your IP address, your browser and the files loaded, including the parts you try."
+        }
     }
 }

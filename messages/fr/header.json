@@ -10,6 +10,14 @@
     },
     "privacy": {
         "label": "Confidentialité",
-        "tip": "Rien ne quitte votre navigateur"
+        "tip": "Vos avatars restent dans votre navigateur",
+        "title": "Votre confidentialité",
+        "description": "Kao dessine et exporte votre avatar directement dans votre navigateur.",
+        "facts": {
+            "storage": "Vos avatars, leurs noms et vos réglages sont conservés dans ce navigateur uniquement. Supprimez un avatar avec sa corbeille, ou effacez les données du site pour tout supprimer.",
+            "upload": "Rien de ce que vous créez n’est envoyé : ni vos avatars, ni leurs codes, ni vos images.",
+            "tracking": "Aucun compte, aucun cookie, aucune mesure d’audience, aucune publicité.",
+            "host": "Comme pour tout site, l’hébergeur reçoit les requêtes habituelles : votre adresse IP, votre navigateur et les fichiers chargés, dont les éléments que vous essayez."
+        }
     }
 }
