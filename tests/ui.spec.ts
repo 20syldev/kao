@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
-import { choose, download } from "./stage";
+import { choose, download, engineAddress, spyEngine } from "./stage";
 
 const BACKUP = fileURLToPath(new URL("fixtures/avatars.kao", import.meta.url));
 const SINGLE = fileURLToPath(new URL("fixtures/avatar.kao", import.meta.url));
@@ -19,12 +19,12 @@ test("rejects an invalid avatar code", async ({ page }) => {
 });
 
 test("serves French under /fr/ and starts the editor in French", async ({ page }) => {
-    const engine = page.waitForRequest((r) => r.url().includes("engine.swf?vF=2&vL=fr"));
+    await spyEngine(page);
     await page.goto("/fr/");
 
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
     await expect(page.getByRole("heading", { name: "Éditeur" })).toBeVisible();
-    await engine;
+    await expect.poll(() => engineAddress(page)).toContain("engine.swf?vF=2&vL=fr");
 });
 
 test("covers the editor with a loader until the engine has started", async ({ page }) => {
@@ -118,6 +118,14 @@ test("rejects a file that holds no avatar", async ({ page }) => {
         .setInputFiles({ name: "x.kao", mimeType: "text/plain", buffer: Buffer.from("nothing") });
 
     await expect(page.getByText("Could not open this file.")).toBeVisible();
+});
+
+test("details the privacy promise on click", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Privacy" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Your privacy" });
+    await expect(dialog.getByRole("listitem")).toHaveCount(4);
 });
 
 test("toggles the dark theme", async ({ page }) => {

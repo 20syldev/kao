@@ -86,7 +86,7 @@ async function saveAs(page: Page, name: string) {
 async function startOver(page: Page) {
     await page.keyboard.press("Escape");
 
-    const engine = page.waitForRequest((r) => r.url().includes("engine.swf?vF=2"));
+    const engine = page.waitForRequest((r) => r.url().endsWith("/engine.swf"));
     await page.getByRole("button", { name: "New avatar" }).click();
     await engine;
     await page.waitForTimeout(8000);

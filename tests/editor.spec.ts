@@ -7,19 +7,25 @@ import {
     clickStage,
     dismissRuffleWarning,
     download,
+    engineAddress,
     jpegSize,
     pngSize,
     SPOT,
+    spyEngine,
     waitForParts,
 } from "./stage";
 
 const FIXTURE = fileURLToPath(new URL("fixtures/avatar.kao", import.meta.url));
+const LOGO = fileURLToPath(new URL("fixtures/logo.kao", import.meta.url));
 
 test("creates an avatar, exports a 1440px PNG and resumes editing", async ({ page }) => {
-    const engine = page.waitForRequest((r) => r.url().includes("engine.swf?vF=2&vL=en"));
+    const requests: string[] = [];
+    page.on("request", (r) => requests.push(r.url()));
+    await spyEngine(page);
+    const started = page.waitForResponse((r) => r.url().endsWith("library/colors.xml"));
     await page.goto("/");
-    await engine;
-    await page.waitForResponse((r) => r.url().endsWith("library/colors.xml"));
+    await started;
+    expect(await engineAddress(page)).toContain("engine.swf?vF=2&vL=en");
     await page.waitForTimeout(3000);
 
     // The first click only activates the player
@@ -48,28 +54,81 @@ test("creates an avatar, exports a 1440px PNG and resumes editing", async ({ pag
     expect(saved).toMatchObject({ app: "kao", version: 1, name: "E2E Avatar" });
     expect(saved.ida).toMatch(/^f.*:/);
 
-    const resumed = page.waitForRequest((r) => r.url().includes("engine.swf?vF=4"));
     await dialog.getByRole("button", { name: "Resume editing" }).click();
-    expect((await resumed).url()).toContain(`vIDA=${saved.ida}`);
+    await expect.poll(() => engineAddress(page)).toContain("vF=4");
+    expect(new URL(await engineAddress(page)).searchParams.get("vIDA")).toBe(saved.ida);
+    await waitForParts(page, "f");
+
+    // The avatar code is read by the engine, but never sent to the web server
+    expect(requests.filter((url) => url.includes("vIDA"))).toEqual([]);
 
     const history = page.getByRole("region", { name: "My avatars" });
     await expect(history.getByRole("listitem")).toHaveCount(1);
     await expect(history.getByRole("button", { name: "Edit E2E Avatar" })).toBeVisible();
 });
 
+test("keeps working after a hairstyle that has no back layer", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForResponse((r) => r.url().endsWith("library/colors.xml"));
+    await page.waitForTimeout(3000);
+
+    await clickStage(page, SPOT.blank);
+    await clickStage(page, SPOT.left);
+    await waitForParts(page, "m");
+    await dismissRuffleWarning(page);
+
+    await clickStage(page, SPOT.hairMenu);
+    await page.waitForTimeout(2000);
+    await clickStage(page, SPOT.longHair);
+    await page.waitForTimeout(5000);
+
+    // Long hairstyle 19 has no back layer, so the engine gets a 404 for it
+    const layer = page.waitForResponse((r) => r.url().endsWith("library/m/08/08/19.swf"));
+    await clickStage(page, SPOT.hair19);
+    expect((await layer).status()).toBe(404);
+    await page.waitForTimeout(3000);
+
+    // A frozen editor ignores the click and never asks for the layers of the next hairstyle
+    const next = page.waitForRequest((r) => r.url().endsWith("library/m/08/08/20.swf"));
+    await clickStage(page, SPOT.hair20);
+    await next;
+});
+
+test("reopens an avatar whose logo text starts with an n", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForResponse((r) => r.url().endsWith("library/colors.xml"));
+
+    await page
+        .getByRole("region", { name: "Avatar codes" })
+        .locator('input[type="file"]')
+        .setInputFiles(LOGO);
+    await waitForParts(page, "f");
+    await dismissRuffleWarning(page);
+
+    // A frozen editor ignores the save button
+    await clickStage(page, SPOT.blank);
+    await clickStage(page, SPOT.save);
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("heading", { name: "Logo Avatar" })).toBeVisible();
+
+    const code = await download(page, dialog.getByRole("button", { name: "Download code" }));
+    expect(JSON.parse(code.data.toString()).ida).toContain(":04/02/01m009nina:");
+});
+
 test("opens a .kao file and exports a 720px JPEG", async ({ page }) => {
+    await spyEngine(page);
     await page.goto("/");
     await page.waitForResponse((r) => r.url().endsWith("library/colors.xml"));
 
     await choose(page, "Size", "720 px");
     await choose(page, "Format", "JPEG");
 
-    const resumed = page.waitForRequest((r) => r.url().includes("engine.swf?vF=4"));
     await page
         .getByRole("region", { name: "Avatar codes" })
         .locator('input[type="file"]')
         .setInputFiles(FIXTURE);
-    await resumed;
+    await expect.poll(() => engineAddress(page)).toContain("vF=4");
     await waitForParts(page, "f");
     await dismissRuffleWarning(page);
 

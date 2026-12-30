@@ -10,7 +10,50 @@ export const SPOT = {
     save: [825, 52],
     nameField: [467, 213],
     nameSubmit: [467, 275],
+    hairMenu: [860, 165],
+    longHair: [750, 147],
+    hair19: [571, 243],
+    hair20: [633, 243],
 } as const;
+
+/**
+ * Records the engine address Ruffle asks for, flash vars included. The app keeps them off the
+ * network, so they are read by wrapping the fetch function it installs. Call it before the page
+ * is opened.
+ *
+ * @param page - Page that will show the editor
+ */
+export async function spyEngine(page: Page) {
+    await page.addInitScript(() => {
+        let current = window.fetch.bind(window);
+
+        Object.defineProperty(window, "fetch", {
+            configurable: true,
+            get: () => current,
+            set: (next: typeof fetch) => {
+                current = (input, init) => {
+                    const address = input instanceof Request ? input.url : String(input);
+
+                    if (address.includes("engine.swf?")) {
+                        Object.assign(window, { kaoEngine: address });
+                    }
+
+                    return next(input, init);
+                };
+            },
+        });
+    });
+}
+
+/**
+ * Reads the last engine address recorded by spyEngine.
+ *
+ * @param page - Page showing the editor
+ * @returns The full address, or an empty string before the engine is asked for
+ */
+export function engineAddress(page: Page) {
+    return page.evaluate(() => (window as { kaoEngine?: string }).kaoEngine ?? "");
+}
 
 /**
  * Clicks a point of the Flash stage, slowly enough for Ruffle to register it.
