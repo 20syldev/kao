@@ -16,7 +16,7 @@ high-resolution export. Live at <https://kao.sylvain.sh>.
 - A `.kao` code with every export, to reopen and keep editing the same avatar.
 - _My avatars_: the exported avatars, kept in the browser's `localStorage`, and saved to or restored
   from a single `.kao` file.
-- Fully static and offline: nothing leaves the browser.
+- Fully static: your avatars, their codes and your images are never uploaded.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/export-dark.png">
