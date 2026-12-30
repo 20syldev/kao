@@ -54,9 +54,11 @@ tests/             Playwright tests
 ## How the export works
 
 When **SAVE** is pressed, `engine.swf` moves the avatar off-stage and calls `outputData()` in
-`MAIN.swf` through a `LocalConnection`. The loader asks the page for a scale (`kaoExportScale`),
-draws the vector avatar at that size with transparency and hands the zlib-compressed pixels and the
-avatar code to `kaoExport`, where the page encodes the chosen format. `BitmapData.encode()` is only a stub in Ruffle, hence the raw pixels.
+`MAIN.swf` through a `LocalConnection`. For a transparent format the engine first hides the filled,
+pattern and theme backgrounds, as told by `kaoExportTransparent`. The loader asks the page for a
+scale (`kaoExportScale`), draws the vector avatar at that size with transparency and hands the
+zlib-compressed pixels and the avatar code to `kaoExport`, where the page encodes the chosen format.
+`BitmapData.encode()` is only a stub in Ruffle, hence the raw pixels.
 
 ## Deployment
 

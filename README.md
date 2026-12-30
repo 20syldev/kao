@@ -11,8 +11,8 @@ high-resolution export. Live at <https://kao.sylvain.sh>.
 ## Features
 
 - A full editor with ~1,500 face parts, with menus in English or French.
-- Export from 360 to 4320 px as transparent PNG, PNG on white, JPEG or WebP, drawn from the
-  vector artwork: never upscaled, never blurry.
+- Export from 360 to 4320 px as PNG with its background, transparent PNG, JPEG or WebP, drawn from
+  the vector artwork: never upscaled, never blurry.
 - A `.kao` code with every export, to reopen and keep editing the same avatar.
 - _My avatars_: the exported avatars, kept in the browser's `localStorage`, and saved to or restored
   from a single `.kao` file.
