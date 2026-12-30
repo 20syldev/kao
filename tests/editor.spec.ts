@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import {
     choose,
     clickStage,
+    cornerPixel,
     dismissRuffleWarning,
     download,
     engineAddress,
@@ -47,6 +48,9 @@ test("creates an avatar, exports a 1440px PNG and resumes editing", async ({ pag
     const image = await download(page, dialog.getByRole("link", { name: "Download image" }));
     expect(image.name).toBe("e2e-avatar-1440px.png");
     expect(pngSize(image.data)).toEqual({ width: 1440, height: 1440 });
+
+    // The default format keeps the background
+    expect((await cornerPixel(page, image.data))[3]).toBe(255);
 
     const code = await download(page, dialog.getByRole("button", { name: "Download code" }));
     expect(code.name).toBe("e2e-avatar.kao");
@@ -116,6 +120,28 @@ test("reopens an avatar whose logo text starts with an n", async ({ page }) => {
     expect(JSON.parse(code.data.toString()).ida).toContain(":04/02/01m009nina:");
 });
 
+for (const layer of ["pattern", "theme"]) {
+    test(`leaves the ${layer} out of a transparent PNG`, async ({ page }) => {
+        await page.goto("/");
+        await page.waitForResponse((r) => r.url().endsWith("library/colors.xml"));
+        await choose(page, "Format", "Transparent PNG");
+
+        await page
+            .getByRole("region", { name: "Avatar codes" })
+            .locator('input[type="file"]')
+            .setInputFiles(fileURLToPath(new URL(`fixtures/${layer}.kao`, import.meta.url)));
+        await waitForParts(page, "f");
+        await dismissRuffleWarning(page);
+
+        await clickStage(page, SPOT.blank);
+        await clickStage(page, SPOT.save);
+
+        const link = page.getByRole("dialog").getByRole("link", { name: "Download image" });
+        const image = await download(page, link);
+        expect((await cornerPixel(page, image.data))[3]).toBe(0);
+    });
+}
+
 test("opens a .kao file and exports a 720px JPEG", async ({ page }) => {
     await spyEngine(page);
     await page.goto("/");
@@ -142,4 +168,7 @@ test("opens a .kao file and exports a 720px JPEG", async ({ page }) => {
     const image = await download(page, dialog.getByRole("link", { name: "Download image" }));
     expect(image.name).toBe("test-avatar-720px.jpg");
     expect(jpegSize(image.data)).toEqual({ width: 720, height: 720 });
+
+    // Only a transparent format leaves the background out: elsewhere the corner is not white
+    expect(Math.min(...(await cornerPixel(page, image.data)).slice(0, 3))).toBeLessThan(240);
 });

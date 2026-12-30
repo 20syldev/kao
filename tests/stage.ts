@@ -124,6 +124,25 @@ export async function download(page: Page, trigger: Locator) {
 }
 
 /**
+ * Decodes an exported image in the page and reads its top left pixel, which is background on the
+ * avatars of the tests.
+ *
+ * @param page - Page used to decode the file
+ * @param buffer - Whole image file, in any format the browser reads
+ * @returns Red, green, blue and alpha, each from 0 to 255
+ */
+export function cornerPixel(page: Page, buffer: Buffer) {
+    return page.evaluate(async (data) => {
+        const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes]));
+        const context = new OffscreenCanvas(1, 1).getContext("2d")!;
+        context.drawImage(bitmap, 0, 0, 1, 1, 0, 0, 1, 1);
+
+        return Array.from(context.getImageData(0, 0, 1, 1).data);
+    }, buffer.toString("base64"));
+}
+
+/**
  * Reads the dimensions of a PNG file from its IHDR chunk.
  *
  * @param buffer - Whole PNG file
