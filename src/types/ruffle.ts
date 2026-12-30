@@ -30,6 +30,7 @@ declare global {
         RufflePlayer?: RuffleGlobal;
         kaoExport?: (payload: ExportPayload) => boolean;
         kaoExportScale?: () => number;
+        kaoExportTransparent?: () => boolean;
         popup?: (url: string) => void;
     }
 }
