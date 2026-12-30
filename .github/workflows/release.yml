@@ -34,5 +34,4 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: |
                   gh release create "$GITHUB_REF_NAME" "dist/kao-$GITHUB_REF_NAME.zip" \
-                      --draft --title "" \
-                      --notes "# Version $GITHUB_REF_NAME - $(LC_ALL=C date +'%B %Y')"
+                      --draft --title "" --notes ""
