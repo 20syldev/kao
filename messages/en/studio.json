@@ -14,7 +14,7 @@
         "pixels": "{size} px",
         "formats": {
             "png": "Transparent PNG",
-            "pngWhite": "PNG on white",
+            "pngWhite": "PNG with background",
             "jpeg": "JPEG",
             "webp": "WebP"
         },
