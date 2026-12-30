@@ -108,12 +108,12 @@ function toBlob(canvas: HTMLCanvasElement, mime: string) {
  * Builds the downloadable image and the history thumbnail of an export.
  *
  * @param payload - Export payload received from the Flash bridge
- * @param format - Format chosen by the user; only "png" keeps the transparency
+ * @param format - Format chosen by the user; only a transparent one is not flattened
  * @returns The image file and a small JPEG data URL for the history
  */
 export async function renderAvatar(payload: ExportPayload, format: ExportFormat) {
     const canvas = await decodePixels(payload);
-    const target = format === "png" ? canvas : flatten(canvas);
+    const target = FORMATS[format].transparent ? canvas : flatten(canvas);
     const blob = await toBlob(target, FORMATS[format].mime);
     const thumb = flatten(canvas, THUMB_SIZE).toDataURL("image/jpeg", 0.85);
 
