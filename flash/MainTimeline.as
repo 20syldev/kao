@@ -116,9 +116,13 @@ package MAIN_fla {
             vCODs = this.root.loaderInfo.parameters.vCOD;
             vIDOs = this.root.loaderInfo.parameters.vIDO;
             vIDGs = this.root.loaderInfo.parameters.vIDG;
+
+            // Encoded: a logo text holding "&" or "#" would otherwise cut the avatar code short
             myCompatString =
-                "vF=" + vFs + "&vL=" + vLs + "&vE=" + vEs + "&vA=" + vAs + "&vN=" + vNs +
-                "&vIDA=" + vIDAs + "&vCOD=" + vCODs + "&vIDO=" + vIDOs + "&vIDG=" + vIDGs;
+                "vF=" + encodeURIComponent(vFs) + "&vL=" + encodeURIComponent(vLs) +
+                "&vE=" + encodeURIComponent(vEs) + "&vA=" + vAs + "&vN=" + encodeURIComponent(vNs) +
+                "&vIDA=" + encodeURIComponent(vIDAs) + "&vCOD=" + encodeURIComponent(vCODs) +
+                "&vIDO=" + vIDOs + "&vIDG=" + vIDGs;
             ldr = new Loader();
             url = "engine.swf?" + myCompatString;
             urlReq = new URLRequest(url);
