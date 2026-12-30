@@ -29,7 +29,30 @@ const SETTLE_MS = 700;
 
 const GIVE_UP_MS = 30_000;
 
+// The loader asks for the engine with every flash var in its query, avatar code included
+const ENGINE_PATH = "/engine.swf";
+
 let loading: Promise<RuffleGlobal> | null = null;
+
+/**
+ * Keeps the flash vars, and so the avatar code, out of the requests sent to the web server. Ruffle
+ * reads them from the address of the response, so the engine is fetched without its query and the
+ * response is given the full address back. It has to run before Ruffle makes its first request.
+ */
+function keepFlashVarsLocal() {
+    const send = window.fetch.bind(window);
+
+    window.fetch = async (input, init) => {
+        const address = input instanceof Request ? input.url : input;
+        const url = new URL(address, window.location.href);
+
+        if (url.pathname !== ENGINE_PATH || !url.search) return send(input, init);
+
+        const response = await send(ENGINE_PATH, init);
+
+        return Object.defineProperty(response, "url", { value: url.href });
+    };
+}
 
 /**
  * Loads the self-hosted Ruffle build once and returns its global. The configuration has to be
@@ -40,6 +63,7 @@ let loading: Promise<RuffleGlobal> | null = null;
  */
 export function loadRuffle() {
     loading ??= new Promise<RuffleGlobal>((resolve, reject) => {
+        keepFlashVarsLocal();
         window.RufflePlayer = { ...window.RufflePlayer, config: CONFIG };
         const script = document.createElement("script");
         script.src = "/ruffle/ruffle.js";
