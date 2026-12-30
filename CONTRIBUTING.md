@@ -63,7 +63,7 @@ zlib-compressed pixels and the avatar code to `kaoExport`, where the page encode
 ## Deployment
 
 Pushing to `master` runs the CI, then deploys `out/` to GitHub Pages (`kao.sylvain.sh`).
-Pushing a version tag (`X.Y.Z`) creates a draft release, see _Releases_ below.
+Publishing a release builds its bundle, see _Releases_ below.
 
 ## Where to change what
 
@@ -175,9 +175,11 @@ SEVERITY: scope: Description
 
 1. Bump `version` in `package.json` and commit (`BUILD: Release X.Y.Z`).
 2. Tag and push: `git tag X.Y.Z && git push --tags`.
-3. The _Release_ workflow tests the tag and creates a draft release with the bundle attached,
-   without title nor notes.
-4. Write the notes in English, from the user's point of view, and publish the draft. They open on
-   one sentence (`First`, `Major`, `Medium` or `Patch release of **Kao**`), followed by sections
-   such as `## What's new`, `## Fix` or `## Security`, made of bullets with a bold topic, a dash
-   and a sentence ending with `.`.
+3. Create the GitHub release of the tag, without title, with
+   `gh release create X.Y.Z --title "" --notes-file notes.md` (add `--draft` to publish it later).
+   The notes are written in English, from the user's point of view. They open on one sentence
+   (`First`, `Major`, `Medium` or `Patch release of **Kao**`), followed by sections such as
+   `## What's new`, `## Fix` or `## Security`, made of bullets with a bold topic, a dash and a
+   sentence ending with `.`.
+4. Publishing the release starts the _kao release bundle_ workflow, which tests the tag and attaches
+   `kao-X.Y.Z.zip` to it.
