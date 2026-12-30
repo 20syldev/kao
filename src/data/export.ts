@@ -8,12 +8,15 @@ export const SCALES = [2, 4, 8, 12, 16, 24] as const;
 
 export const DEFAULT_SCALE = 8;
 
-// Encoding of each format; every format but "png" is flattened on white
-export const FORMATS: Record<ExportFormat, { mime: string; extension: string }> = {
-    png: { mime: "image/png", extension: "png" },
-    pngWhite: { mime: "image/png", extension: "png" },
-    jpeg: { mime: "image/jpeg", extension: "jpg" },
-    webp: { mime: "image/webp", extension: "webp" },
+// Encoding of each format; a transparent one has no background, the others are flattened on white
+export const FORMATS: Record<
+    ExportFormat,
+    { mime: string; extension: string; transparent: boolean }
+> = {
+    pngWhite: { mime: "image/png", extension: "png", transparent: false },
+    png: { mime: "image/png", extension: "png", transparent: true },
+    jpeg: { mime: "image/jpeg", extension: "jpg", transparent: false },
+    webp: { mime: "image/webp", extension: "webp", transparent: false },
 };
 
-export const DEFAULT_FORMAT: ExportFormat = "png";
+export const DEFAULT_FORMAT: ExportFormat = "pngWhite";
